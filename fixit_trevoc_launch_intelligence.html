@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fixit — Trevoc Royal Residences · Launch Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F6F5;--panel:#FFFFFF;--ink:#0D0D0D;--muted:#6B6B6B;--faint:#9E9E9E;
+  --line:#EFEFED;--line2:#E5E5E3;--fill:#F1F1EF;--fill2:#E4E4E1;
+  --green:#1F8A52;--green-soft:#E3F3EA;--amber:#C9821F;--amber-soft:#FBF0DC;
+  --blue:#1FA2D8;--blue-soft:#E6F4FB;--red:#B42F2F;--red-soft:#F7E6E6;--signal-deep:#1889B8;
+  --violetb:#7c3aed;--violetb-soft:#efe9fb;
+  --brand:#9141ac;--brand-soft:#f4ecf8;--brand-deep:#7a2f95;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(14,17,22,.06),0 0 0 1px rgba(14,17,22,.02);
+  --shadow-h:0 16px 40px rgba(14,17,22,.12),0 4px 12px rgba(14,17,22,.06);
+  --ease:cubic-bezier(.2,0,0,1);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --sans:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --serif:'Playfair Display',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;font-size:15px}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+.app{display:flex;min-height:100vh}
+.sb{width:230px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line2);padding:16px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.sb-brand{display:flex;align-items:center;gap:9px;padding:6px 8px 12px;font-weight:700}
+.sb-brand .hex{width:22px;height:22px;border-radius:6px;background:var(--ink);display:grid;place-items:center;color:#fff;font-size:12px}
+.sb-ask{display:flex;align-items:center;gap:9px;background:var(--fill);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:8px}
+.sb-ask .av{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--brand),#c07fd8)}
+.sb-ask .kbd{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--faint);border:1px solid var(--line2);border-radius:5px;padding:1px 5px}
+.sb-lbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600;padding:12px 8px 4px}
+.sb-i{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--muted);font-weight:500;font-size:13.5px;border:none;background:transparent;width:100%;text-align:left}
+.sb-i:hover{background:var(--fill);color:var(--ink)}
+.sb-i.on{background:var(--fill);color:var(--ink);font-weight:600}
+.sb-i .ic{width:15px;text-align:center;opacity:.7}
+.sb-i .new{margin-left:auto;font-size:9px;font-weight:700;background:var(--brand);color:#fff;border-radius:5px;padding:1px 6px}
+.sb-foot{margin-top:auto;display:flex;gap:8px;padding-top:12px}
+.sb-foot button{flex:1;padding:8px;border:1px solid var(--line2);background:var(--panel);border-radius:9px;color:var(--muted);font-weight:600;font-size:12px}
+.main{flex:1;min-width:0}
+.wrap{max-width:1060px;margin:0 auto;padding:30px 32px 80px}
+.stepper{display:flex;align-items:center;margin-bottom:28px}
+.stp{display:flex;align-items:center;gap:9px;color:var(--faint);font-size:12.5px;font-weight:600}
+.stp .n{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:11px;background:var(--panel)}
+.stp.done .n{background:var(--ink);border-color:var(--ink);color:#fff}
+.stp.now{color:var(--ink)}
+.stp.now .n{border-color:var(--ink)}
+.stp-line{flex:1;height:1.5px;background:var(--line2);margin:0 12px;min-width:20px}
+.stp-line.done{background:var(--ink)}
+h1.big{font-family:var(--serif);font-weight:600;font-size:34px;letter-spacing:-.01em;line-height:1.1}
+.lead{color:var(--muted);font-size:15px;margin-top:8px;max-width:680px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:10px}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:22px 24px}
+.mt14{margin-top:14px}.mt20{margin-top:20px}.mt28{margin-top:28px}
+.tagx{font-size:9.5px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:6px;display:inline-block}
+.tagx.enduser{background:var(--green-soft);color:var(--green)}
+.tagx.investor{background:var(--violetb-soft);color:var(--violetb)}
+.tagx.nri{background:var(--blue-soft);color:var(--signal-deep)}
+.tagx.second{background:var(--amber-soft);color:var(--amber)}
+.tagx.tier0{background:var(--brand-soft);color:var(--brand-deep)}
+.tagx.notv{background:var(--red-soft);color:var(--red)}
+.tagx.auto{background:var(--fill);color:var(--muted)}
+.pill{font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);cursor:pointer}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn{border:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;transition:all .16s var(--ease)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:var(--shadow-h)}
+.btn-ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line2)}
+.btn-ghost:hover{background:var(--fill)}
+.btn-brand{background:var(--brand);color:#fff}
+.btn-sm{font-size:12px;padding:7px 12px;border-radius:9px}
+.field{margin-bottom:20px}
+.field>label{display:block;font-weight:600;font-size:13.5px;margin-bottom:7px}
+.field .hint{color:var(--faint);font-size:12px;font-weight:400;margin-left:4px}
+.ctrl{width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink)}
+.ctrl:focus{outline:none;border-color:var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+/* facts with edit */
+.facts{position:relative;display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;padding:12px 14px;padding-right:76px;background:var(--brand-soft);border-radius:10px}
+.factchip{font-size:12px;font-weight:600;color:var(--brand-deep);background:#fff;border-radius:7px;padding:4px 9px;border:1px solid rgba(145,65,172,.18)}
+.factchip input{border:none;font:inherit;color:inherit;background:transparent;width:100%;min-width:60px;padding:0}
+.factchip input:focus{outline:none}
+.facts.editing .factchip{border-color:var(--brand);box-shadow:0 0 0 1px rgba(145,65,172,.25)}
+.facts .fnote{width:100%;font-size:11.5px;color:var(--brand-deep);opacity:.75;font-weight:500}
+.editbtn{position:absolute;top:10px;right:10px;border:1px solid rgba(145,65,172,.3);background:#fff;color:var(--brand-deep);font-size:11px;font-weight:700;border-radius:7px;padding:4px 10px;display:inline-flex;gap:5px;align-items:center}
+.editbtn:hover{background:var(--brand);color:#fff}
+/* upload */
+.upload{border:1.5px dashed var(--line2);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;background:var(--fill);cursor:pointer;transition:all .15s var(--ease)}
+.upload:hover{border-color:var(--brand);background:var(--brand-soft)}
+.upload .uic{width:36px;height:36px;border-radius:9px;background:#fff;border:1px solid var(--line2);display:grid;place-items:center;font-size:16px;color:var(--brand)}
+.upload b{font-size:13.5px;display:block}
+.upload small{color:var(--faint);font-size:11.5px}
+.upload input{display:none}
+.upload .ufile{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--green);font-weight:600;display:none}
+/* usp tags */
+.usps{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;background:var(--fill);border-radius:10px;border:1px solid var(--line2)}
+.usptag{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;background:#fff;border:1px solid var(--line2);border-radius:99px;padding:6px 12px}
+.usptag .x{border:none;background:none;color:var(--faint);font-size:11px;padding:0;line-height:1}
+.usptag .x:hover{color:var(--red)}
+.usptag.hero{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep)}
+.uspadd{display:inline-flex;align-items:center;gap:6px}
+.uspadd input{border:1px dashed var(--line2);border-radius:99px;padding:6px 12px;font-size:12.5px;background:transparent;width:170px}
+.uspnote{width:100%;font-size:11.5px;color:var(--faint)}
+.arv{display:none;margin-top:10px}
+.arv.show{display:block}
+.arv .inner{display:flex;align-items:center;gap:10px;background:var(--amber-soft);border:1px solid #eedcb8;border-radius:10px;padding:10px 14px}
+.arv input{border:1px solid #eedcb8;border-radius:8px;padding:8px 10px;font-size:13px;width:220px;background:#fff}
+.arv b{font-size:12.5px;color:var(--amber)}
+/* analysing */
+.buildgrid{display:grid;grid-template-columns:290px 1fr;gap:20px;align-items:start}
+.checklist{list-style:none;display:flex;flex-direction:column}
+.checkitem{display:flex;align-items:center;gap:11px;padding:11px 4px;font-size:13.5px;color:var(--faint);opacity:.4;transition:all .4s var(--ease);border-bottom:1px solid var(--line)}
+.checkitem:last-child{border-bottom:none}
+.checkitem.on{opacity:1;color:var(--ink)}
+.checkitem .cc{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);flex-shrink:0;display:grid;place-items:center;font-size:10px}
+.checkitem.on .cc{background:var(--green);border-color:var(--green);color:#fff}
+.checkitem b{font-weight:600}
+.lane{border:1px solid var(--line2);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:var(--panel);opacity:.35;transform:translateY(6px);transition:all .5s var(--ease)}
+.lane.on{opacity:1;transform:none}
+.lane.eu{border-left:3px solid var(--green)}
+.lane.inv{border-left:3px solid var(--violetb)}
+.lane.geo2{border-left:3px solid var(--signal-deep)}
+.lane-h{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.lane-h b{font-size:14.5px;font-weight:700}
+.lane-h .what{margin-left:auto;font-size:11px;color:var(--faint);font-weight:600}
+.lane p{font-size:13px;color:var(--muted);line-height:1.5}
+.lane p .q{color:var(--ink);font-weight:600}
+.handled{display:inline-flex;gap:6px;margin-top:9px;font-size:11.5px;color:var(--green);font-weight:600}
+/* strategy */
+.scoregrid{display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:stretch}
+.ring{position:relative;width:150px;height:150px;margin:6px auto 2px}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center}
+.ring .val b{font-family:var(--mono);font-size:38px}
+.ring .val span{font-size:11px;color:var(--faint);font-weight:600;display:block;text-align:center}
+.subscore{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.subscore:last-child{border-bottom:none}
+.subscore b{margin-left:auto;font-family:var(--mono);font-size:13px}
+.dotc{width:8px;height:8px;border-radius:50%}
+h2.sec{font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px}
+h2.sec .num{font-family:var(--mono);font-size:11px;color:var(--faint);border:1px solid var(--line2);border-radius:6px;padding:1px 7px}
+.seclead{font-size:13px;color:var(--muted);margin:4px 0 6px}
+.mixbar{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:14px 0 8px;border:1px solid var(--line2)}
+.mixseg{display:grid;place-items:center;color:#fff;font-size:11.5px;font-weight:700;transition:width .45s var(--ease);white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);font-weight:600}
+.legend .dotc{margin-right:5px;display:inline-block;vertical-align:middle}
+.phases{display:flex;gap:6px;margin-top:16px}
+.phasebtn{flex:1;border:1.5px solid var(--line2);background:var(--panel);border-radius:10px;padding:9px 6px;text-align:center}
+.phasebtn small{display:block;font-family:var(--mono);font-size:9.5px;color:var(--faint)}
+.phasebtn b{font-size:12.5px}
+.phasebtn.on{border-color:var(--brand);background:var(--brand-soft)}
+.phasebtn.live b::after{content:" ·";color:var(--green)}
+.phasenote{font-size:12.5px;color:var(--muted);margin-top:10px}
+.phasenote b{color:var(--ink)}
+/* campaign groups */
+.cgroup{margin-top:26px}
+.cgroup-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.cgroup-h .gic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px}
+.cgroup-h h3{font-size:16px;font-weight:700}
+.cgroup-h .gcount{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.cgroup-sub{font-size:12.5px;color:var(--muted);margin:0 0 12px 40px}
+.ccards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ccard{border:1px solid var(--line2);border-radius:13px;padding:16px 18px;background:var(--panel);display:flex;flex-direction:column;gap:9px}
+.ccard.notviable{background:var(--fill);opacity:.75}
+.ccard-top{display:flex;align-items:center;gap:8px}
+.ccard-top .verd{margin-left:auto}
+.verd{font-size:9.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:3px 9px}
+.verd.go{background:var(--green-soft);color:var(--green)}
+.verd.skip{background:var(--red-soft);color:var(--red)}
+.verd.autoON{background:var(--blue-soft);color:var(--signal-deep)}
+.ccard h4{font-family:var(--serif);font-size:17.5px;font-weight:600;line-height:1.25}
+.crow{display:flex;gap:9px;font-size:12.5px;line-height:1.5}
+.crow .clbl{flex-shrink:0;width:64px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--faint);font-weight:700;padding-top:2.5px}
+.crow .cval{color:var(--muted)}
+.crow .cval b{color:var(--ink);font-weight:600}
+.mathchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.mchip{font-family:var(--mono);font-size:10px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--fill);color:var(--muted);border:1px solid var(--line2)}
+.mchip.ok{background:var(--green-soft);color:var(--green);border-color:#cfe8d9}
+.mchip.bad{background:var(--red-soft);color:var(--red);border-color:#eccaca}
+.ccard .cfoot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
+.ccard .send{margin-left:auto;border:1px solid var(--line2);background:var(--panel);border-radius:8px;font-size:11.5px;font-weight:700;padding:5px 10px;color:var(--brand-deep)}
+.ccard .send:hover{background:var(--brand-soft)}
+.rulechip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--faint);border:1px solid var(--line2);border-radius:6px;padding:3px 8px;background:var(--panel)}
+.painmap{display:flex;flex-direction:column;gap:4px;margin-top:3px;background:var(--fill);border-radius:9px;padding:9px 11px}
+.painmap .pmh{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--faint);font-weight:700;margin-bottom:2px}
+.prow{display:grid;grid-template-columns:1fr 18px 1fr;gap:6px;align-items:start;font-size:11.5px;line-height:1.4}
+.prow .pain{color:var(--red)}
+.prow .arrow{color:var(--faint);text-align:center}
+.prow .promise{color:var(--green);font-weight:600}
+.todaychip{font-family:var(--mono);font-size:9.5px;color:var(--signal-deep);background:var(--blue-soft);border-radius:5px;padding:2px 7px;font-weight:600}
+.studio-banner{display:none;background:var(--violetb-soft);border:1px solid #ddd0f5;border-radius:12px;padding:13px 16px;font-size:13px;color:#4a3080;margin-top:16px}
+.studio-banner b{color:var(--violetb)}
+.studio-banner.show{display:block}
+.footer-cta{display:flex;align-items:center;gap:12px;margin-top:28px}
+.screen{display:none}
+.screen.on{display:block}
+@media(max-width:900px){.sb{display:none}.grid2,.ccards,.scoregrid,.buildgrid{grid-template-columns:1fr}}
+html.embedded .sb{display:none}
+html.embedded .main{width:100%}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("embedded");</script>
+</head>
+<body>
+<div class="app">
+  <aside class="sb">
+    <div class="sb-brand"><span class="hex">◆</span> Fixit</div>
+    <div class="sb-ask"><span class="av"></span> Ask Fixit anything… <span class="kbd">⌘K</span></div>
+    <div class="sb-lbl">Workspace</div>
+    <button class="sb-i"><span class="ic">◈</span> Intelligence</button>
+    <button class="sb-i on"><span class="ic">✦</span> Launch Intelligence <span class="new">NEW</span></button>
+    <button class="sb-i"><span class="ic">▤</span> Campaigns</button>
+    <button class="sb-i"><span class="ic">☰</span> Leads</button>
+    <button class="sb-i"><span class="ic">▦</span> Dashboards</button>
+    <button class="sb-i"><span class="ic">✦</span> Recommendations</button>
+    <div class="sb-lbl">Studio</div>
+    <button class="sb-i"><span class="ic">⌥</span> Workflow</button>
+    <button class="sb-i"><span class="ic">◲</span> Engagement</button>
+    <button class="sb-i"><span class="ic">▣</span> Content</button>
+    <div class="sb-lbl">Settings</div>
+    <button class="sb-i"><span class="ic">◔</span> Company Profile</button>
+    <button class="sb-i"><span class="ic">◷</span> Billing &amp; Usage</button>
+    <div class="sb-foot"><button>Feedback</button><button>Sign out</button></div>
+  </aside>
+
+  <main class="main"><div class="wrap">
+    <div class="stepper">
+      <div class="stp now" id="stp1"><span class="n">1</span> Tell Fixit</div>
+      <div class="stp-line" id="ln1"></div>
+      <div class="stp" id="stp2"><span class="n">2</span> Campaign strategy</div>
+      <div class="stp-line" id="ln2"></div>
+      <div class="stp" id="stp3"><span class="n">3</span> Campaigns to run</div>
+    </div>
+
+    <!-- ============ SCREEN 1 ============ -->
+    <section class="screen on" id="s1">
+      <div class="eyebrow">Launch Intelligence · New analysis</div>
+      <h1 class="big">Who to target, where, and what to say.</h1>
+      <p class="lead">Give Fixit the essentials of your launch. The catchment maths, builder record, micro-market scan and investor-phase modelling are handled for you.</p>
+
+      <div class="card pad mt28">
+        <div class="field">
+          <label>Which project is this for?</label>
+          <select class="ctrl">
+            <option selected>Trevoc Royal Residences by Trevoc Group — Sector 56, Golf Course Road, Gurugram</option>
+            <option>Tower B — Golf Course Road</option>
+            <option>+ Add a new project…</option>
+          </select>
+          <div class="facts" id="facts">
+            <button class="editbtn" id="factEdit" onclick="toggleFactEdit()">✎ Edit</button>
+            <span class="fnote">Pulled from your project catalog &amp; RERA portal — tap Edit to correct any fact before Fixit computes.</span>
+            <span class="factchip" data-fact>RERA · HARERA/GGM/863/2024 · Trevoc Group</span>
+            <span class="factchip" data-fact>Sector 56 · Golf Course Road</span>
+            <span class="factchip" data-fact>2.06 acres · 172 residences (boutique)</span>
+            <span class="factchip" data-fact>3.5 BHK · super 2,600 sq ft · usable 1,950 sq ft</span>
+            <span class="factchip" data-fact>₹23,000 / sq ft (super) · 3.5BHK ₹6.0 Cr · 4.5BHK ₹7.8 Cr</span>
+            <span class="factchip" data-fact>Launched Sep 2024 (RERA)</span>
+            <span class="factchip" data-fact>Possession Feb 2030</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Upload the project catalogue <span class="hint">brochure / price sheet — Fixit reads configurations, super &amp; carpet areas, USPs</span></label>
+          <label class="upload" for="catfile">
+            <span class="uic">⇪</span>
+            <span><b>Drop the catalogue here, or click to browse</b><small>PDF, PPT or images · up to 50 MB</small></span>
+            <span class="ufile" id="ufile">✓ catalogue.pdf</span>
+            <input type="file" id="catfile" accept=".pdf,.ppt,.pptx,.png,.jpg" onchange="document.getElementById('ufile').style.display='inline';document.getElementById('ufile').textContent='✓ '+(this.files[0]?.name||'file attached')">
+          </label>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>Asset type <span class="hint">drives who Fixit targets</span></label>
+            <div class="chips" id="assetChips">
+              <button class="pill on" data-asset="high" onclick="setAsset('high',this)">High-rise apartments</button>
+              <button class="pill" data-asset="low" onclick="setAsset('low',this)">Low-rise builder floors</button>
+              <button class="pill" data-asset="studio" onclick="setAsset('studio',this)">Studio apartments</button>
+              <button class="pill" data-asset="villa" onclick="setAsset('villa',this)">Villa / townhouse</button>
+            </div>
+            <span class="hint" id="assetHint" style="margin-left:0;display:block;margin-top:7px">High-rise &amp; low-rise are end-user-led — assured rental is not used as a USP.</span>
+          </div>
+          <div class="field">
+            <label>How is it positioned? <span class="hint">Fixit validates this against catchment pricing</span></label>
+            <div class="chips">
+              <button class="pill">Branded</button>
+              <button class="pill on">Luxury</button>
+              <button class="pill">Premium</button>
+              <button class="pill">Mid-income</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Payment plan</label>
+          <div class="chips" style="margin-bottom:9px">
+            <button class="pill on">CLP</button>
+            <button class="pill">1% monthly</button>
+            <button class="pill">Post-handover</button>
+            <button class="pill">Subvention</button>
+          </div>
+          <input class="ctrl" id="planText" placeholder="Describe the plan — e.g. 35% on booking · 30% construction-linked · 35% on possession">
+        </div>
+
+        <div class="field">
+          <label>Anything Fixit must lead with? <span class="hint">auto-filled from your catalogue &amp; project facts — remove or add</span></label>
+          <div class="usps" id="usps"></div>
+          <div class="arv" id="arv">
+            <div class="inner"><b>ASSURED RENTAL VALUE</b>
+              <input id="arvVal" placeholder="e.g. ₹42,000 / month  or  6% yield for 3 years" oninput="uspState.arv=this.value;renderUsps()">
+              <span style="font-size:11.5px;color:var(--amber)">Studios sell on income — this number leads every creative.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label>Approach road <span class="hint">not reliably public — 10 seconds here saves a site visit</span></label>
+            <select class="ctrl"><option selected>24 m sector road, dual carriageway</option><option>12–18 m</option><option>&lt;12 m / internal</option></select>
+          </div>
+          <div class="field">
+            <label>Past-project buyer list <span class="hint">your highest-propensity audience</span></label>
+            <select class="ctrl"><option selected>Connected · 527 owners (Trevoc / Urban Resort base)</option><option>Upload CSV…</option><option>Skip</option></select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;margin-top:6px">
+          <button class="btn btn-ghost">← Back</button>
+          <button class="btn btn-primary" onclick="go(2)">Build my campaign strategy →</button>
+          <span style="font-size:12px;color:var(--faint)">5 fields from you · 31 facts derived by Fixit</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 2 : CAMPAIGN STRATEGY ============ -->
+    <section class="screen" id="s2">
+      <div class="eyebrow">Launch Intelligence · Step 2</div>
+      <h1 class="big">Your campaign strategy</h1>
+      <p class="lead">Computed live from what you entered in Tell Fixit — edit anything there and this page re-computes. The two numbers under each area show exactly why it qualifies (or doesn't).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="parsedChips"></div>
+
+      <div class="studio-banner" id="studioBanner">
+        <b>Studio inventory detected — investor-only strategy.</b> Studios have no end-user demand, so upgrader campaigns are switched off. Early buyers are targeted on <b>capital appreciation</b>, later buyers on <b>rental yield</b> (your assured-rental number leads every creative).
+      </div>
+
+      <div class="scoregrid mt20">
+        <div class="card pad" style="text-align:center">
+          <div class="eyebrow">Launch readiness</div>
+          <div class="ring">
+            <svg width="150" height="150" viewBox="0 0 150 150">
+              <circle cx="75" cy="75" r="64" fill="none" stroke="var(--fill2)" stroke-width="11"/>
+              <circle cx="75" cy="75" r="64" fill="none" stroke="var(--brand)" stroke-width="11" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="88" id="ringArc"/>
+            </svg>
+            <div class="val"><div><b id="ringVal">–</b><span>/100</span></div></div>
+          </div>
+          <div style="text-align:left;margin-top:10px">
+            <div class="subscore"><span class="dotc" style="background:var(--green)"></span>Upgrader pull <b id="ssUp">–</b></div>
+            <div class="subscore"><span class="dotc" style="background:var(--violetb)"></span>Investor pull <b id="ssInv">–</b></div>
+            <div class="subscore"><span class="dotc" style="background:var(--signal-deep)"></span>Viable areas <b id="viableCount">–</b></div>
+            <div class="subscore"><span class="dotc" style="background:var(--red)"></span>Rival launches <b style="color:var(--amber)">2</b></div>
+          </div>
+        </div>
+        <div class="card pad">
+          <h2 class="sec"><span class="num">01</span> Who gets the budget</h2>
+          <p class="seclead">The split shifts as the project ages — tap a phase. <span id="phaseLive"></span></p>
+          <div class="mixbar" id="mixbar"></div>
+          <div class="legend">
+            <span><span class="dotc" style="background:#7c3aed"></span>Investors</span>
+            <span><span class="dotc" style="background:#1F8A52"></span>Upgraders</span>
+            <span><span class="dotc" style="background:#1FA2D8"></span>NRI · GCC</span>
+            <span><span class="dotc" style="background:#9141ac"></span>Past buyers</span>
+          </div>
+          <div class="phases" id="phases"></div>
+          <p class="phasenote" id="phasenote"></p>
+        </div>
+      </div>
+
+      <div class="card pad mt20" id="viabilityCard">
+        <h2 class="sec"><span class="num">02</span> Two demand axes — competitor conquest (value) vs real upgraders (category jump)</h2>
+        <p class="seclead"><b>Axis A · Conquest (cohort below):</b> these are <b>competitor projects, not places people live</b> — you intercept their shoppers on <b>value</b> (same Golf Course Road, from ₹6 Cr). Mind the tier: Godrej Sora/Astra &amp; Dalcore are <b>higher-tier</b> (bigger developer equity, ₹8&ndash;14 Cr) &mdash; so this is <b>down-market value capture, NOT an upgrade</b>. &nbsp;<b>Axis B · Real upgraders</b> live in <b>builder floors, old CGHS societies &amp; dated apartments</b> (Sushant Lok, South City 1, HUDA sectors, GCR CGHS) and jump an asset category to a gated high-rise &mdash; see <b>Upgrade catchment</b> &amp; the geo-waterfall below.</p>
+        <div id="viabilityRows"></div>
+      </div>
+
+
+      <div class="card pad mt20">
+        <h2 class="sec"><span class="num">02c</span> Real upgrade catchment — where people actually live and move UP</h2>
+        <p class="seclead">The genuine upgraders (Axis B): households in <b>older / inferior stock</b> making an <b>asset-category jump</b> to a gated high-rise. Reached by <b>geo-targeting these areas + high-rise USPs + builder-floor pain points</b> — never by bidding a rival project's name.</p>
+        <div style="display:flex;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start">
+          <div style="flex-shrink:0;width:104px"><span style="font-family:var(--mono);font-size:9px;font-weight:700;color:#fff;background:#1F8A52;border-radius:6px;padding:3px 7px;display:inline-block">BUILDER FLOOR</span></div>
+          <div style="flex:1"><div style="font-weight:700;font-size:13.5px">Independent builder floors <span style="color:var(--faint);font-weight:500;font-size:11.5px">· DLF Phases 1&ndash;4, Sushant Lok, South City 1</span></div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px"><b>Pain today:</b> no lift / one small lift, inverter power backup, a guard at the gate, zero amenities. <b>Answer:</b> lifts, 100% power backup, gated security, 3-level Club Royal, low-density towers.</div>
+            <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; Lead with high-rise USPs · negate "builder floor / independent floor" (they must not see us as a floor)</div></div>
+          <span style="flex-shrink:0;font-size:9px;font-weight:800;border-radius:6px;padding:3px 9px;background:#1F8A5222;color:#1F8A52;margin-top:2px">CATEGORY JUMP</span>
+        </div>
+        <div style="display:flex;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start">
+          <div style="flex-shrink:0;width:104px"><span style="font-family:var(--mono);font-size:9px;font-weight:700;color:#fff;background:#1F8A52;border-radius:6px;padding:3px 7px;display:inline-block">OLD CGHS</span></div>
+          <div style="flex:1"><div style="font-weight:700;font-size:13.5px">Old CGHS / cooperative societies <span style="color:var(--faint);font-weight:500;font-size:11.5px">· Golf Course Rd CGHS, Sec 56/57 societies</span></div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px"><b>Pain today:</b> 1990s&ndash;2000s stock, dated common areas, no clubhouse, ageing services. <b>Answer:</b> a new branded low-density high-rise in the <b>same neighbourhood they already know</b>.</div>
+            <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; Neighbourhood upgrade — "new address, same locality"; radius on the societies</div></div>
+          <span style="flex-shrink:0;font-size:9px;font-weight:800;border-radius:6px;padding:3px 9px;background:#1F8A5222;color:#1F8A52;margin-top:2px">CATEGORY JUMP</span>
+        </div>
+        <div style="display:flex;gap:13px;padding:13px 2px;align-items:flex-start">
+          <div style="flex-shrink:0;width:104px"><span style="font-family:var(--mono);font-size:9px;font-weight:700;color:#fff;background:#C9821F;border-radius:6px;padding:3px 7px;display:inline-block">DATED FLATS</span></div>
+          <div style="flex:1"><div style="font-weight:700;font-size:13.5px">Dated apartments (2005&ndash;2015) <span style="color:var(--faint);font-weight:500;font-size:11.5px">· Sushant Lok, South City 1, HUDA sectors near GCR</span></div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px"><b>Pain today:</b> ageing towers, thin amenities, higher density than promised. <b>Answer:</b> newer low-density branded product with a full club &mdash; a lateral-plus move, same catchment.</div>
+            <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; Radius + "new launch / gated / amenities" intent + high-rise USPs</div></div>
+          <span style="flex-shrink:0;font-size:9px;font-weight:800;border-radius:6px;padding:3px 9px;background:#C9821F22;color:#C9821F;margin-top:2px">LATERAL +</span>
+        </div>
+        <div style="margin-top:12px;font-size:11.5px;color:var(--faint);line-height:1.55"><b>Why this was the miss:</b> upgraders come from <b>inferior stock people live in</b> (builder floors, old societies) &mdash; <b>not</b> from competitor projects. Nobody upgrades <i>from</i> a higher-tier Godrej <i>to</i> Trevoc. Competitors = conquest (value); this = the real upgrade demand, and it is the highest-intent, most-convertible audience of all.</div>
+      </div>
+
+      <div class="card pad mt20" id="geoWaterfall">
+        <h2 class="sec"><span class="num">02b</span> Geo-waterfall &mdash; where the demand actually is</h2>
+        <p class="seclead">Trevoc is <b>not</b> ultra-luxury priced-out &mdash; its <b>527-buyer base proves the local + established-Gurgaon rings are the biggest REAL feeders</b>. The ₹/sq ft band is secondary to <b>observed buyer origins</b> (blueprint: verify with first-party data). Ordered by proven propensity.</p>
+        
+      <div style="display:flex;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start">
+        <div style="flex-shrink:0;width:74px"><span style="font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:#1F8A52;border-radius:6px;padding:3px 7px;display:inline-block">RING 0</span></div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13.5px">Sector 56 + Golf Course Road local <span style="color:var(--faint);font-weight:500;font-size:11.5px">· &le;4 km · pincode 122011</span></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px">The real UPGRADE catchment: <b>builder-floor &amp; old-society residents</b> in Sushant Lok, South City 1 &amp; the <b>HUDA CGHS on Golf Course Rd</b> (~₹14-16k/sq ft). They move UP a category to a gated high-rise; the price step is the cost of lifts / security / power-backup / club.</div>
+          <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; Geo-target these colonies + high-rise USP creative + &lsquo;builder floor&rsquo; NEGATIVES</div>
+        </div>
+        <span style="flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:3px 9px;background:#1F8A5222;color:#1F8A52;margin-top:2px">LOCAL FEEDER</span>
+      </div>
+      <div style="display:flex;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start">
+        <div style="flex-shrink:0;width:74px"><span style="font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:#1FA2D8;border-radius:6px;padding:3px 7px;display:inline-block">RING 1</span></div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13.5px">Established Gurgaon core — real upgraders <span style="color:var(--faint);font-weight:500;font-size:11.5px">· Old Gurgaon 122001, Sushant Lok, South City 1, HUDA sectors, Sohna Rd 122018, GCR CGHS 122002</span></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px">The <b>single biggest source</b>: 122001 (55 buyers), 122018 (31), 122002 (22) &mdash; plus <b>Sushant Lok, South City 1 &amp; the HUDA sectors</b> I earlier missed. These are people in <b>builder floors, old CGHS societies &amp; dated 2005&ndash;15 apartments</b> making an <b>asset-category jump</b> to a gated high-rise. This is where the money is.</div>
+          <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; Radius on these areas + high-rise USPs (lifts / security / power backup / club) + <b>builder-floor negatives</b></div>
+        </div>
+        <span style="flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:3px 9px;background:#1FA2D822;color:#1FA2D8;margin-top:2px">BIGGEST FEEDER</span>
+      </div>
+      <div style="display:flex;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start">
+        <div style="flex-shrink:0;width:74px"><span style="font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:#7c3aed;border-radius:6px;padding:3px 7px;display:inline-block">RING 2</span></div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13.5px">South Delhi / Delhi <span style="color:var(--faint);font-weight:500;font-size:11.5px">· Dwarka 110075, 110034, South/West Delhi affluent</span></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px"><b>~34% of buyers are Delhi.</b> Dwarka 110075 (17) &amp; 110034 (15) lead &mdash; close to Sec 56 via Dwarka Expressway / NH-8.</div>
+          <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; Radius on affluent colonies + affinity &amp; in-market audiences</div>
+        </div>
+        <span style="flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:3px 9px;background:#7c3aed22;color:#7c3aed;margin-top:2px">MAJOR FEEDER</span>
+      </div>
+      <div style="display:flex;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start">
+        <div style="flex-shrink:0;width:74px"><span style="font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:#C9821F;border-radius:6px;padding:3px 7px;display:inline-block">RING 3</span></div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13.5px">Noida / Ghaziabad / Faridabad <span style="color:var(--faint);font-weight:500;font-size:11.5px">· 201301 + affluent NCR</span></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px">Established NCR HNI; Noida 201301 shows 14 real buyers. Secondary but <b>proven</b>.</div>
+          <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; City geo + luxury in-market audiences</div>
+        </div>
+        <span style="flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:3px 9px;background:#C9821F22;color:#C9821F;margin-top:2px">SECONDARY</span>
+      </div>
+      <div style="display:flex;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start">
+        <div style="flex-shrink:0;width:74px"><span style="font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:#B4632F;border-radius:6px;padding:3px 7px;display:inline-block">RING 4</span></div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13.5px">Pan-India metro HNI <span style="color:var(--faint);font-weight:500;font-size:11.5px">· Mumbai, Bengaluru, Hyderabad, Kolkata, Chandigarh, Jaipur</span></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px">Only <b>~5% of real buyers are non-NCR</b> (Mumbai just 0.8%). Treat as a deliberate, small <b>TEST</b> &mdash; not a proven lane. Expand only on evidence.</div>
+          <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; Small city-targeted Search test + retargeting-only</div>
+        </div>
+        <span style="flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:3px 9px;background:#B4632F22;color:#B4632F;margin-top:2px">TEST LANE</span>
+      </div>
+      <div style="display:flex;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start">
+        <div style="flex-shrink:0;width:74px"><span style="font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:#9141ac;border-radius:6px;padding:3px 7px;display:inline-block">RING 5</span></div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13.5px">NRI / diaspora <span style="color:var(--faint);font-weight:500;font-size:11.5px">· Foreign-postcode buyer rows = NRI signal</span></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px">A few foreign postcodes in the buyer data flag NRI intent. A small <b>standing layer</b>; activate on currency-weakness windows.</div>
+          <div style="font-size:11.5px;color:var(--green);font-weight:600;margin-top:4px">&rarr; Standing NRI layer &mdash; activate when budget expands</div>
+        </div>
+        <span style="flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:3px 9px;background:#9141ac22;color:#9141ac;margin-top:2px">LAYER</span>
+      </div>
+        <div style="margin-top:12px;font-size:11.5px;color:var(--faint);line-height:1.55">The money is in <b>Rings 0&ndash;2</b> (Sec 56 local + established Gurgaon + South Delhi = <b>~88% of buyers</b>). Metros are a <b>test</b>, NRI a standing layer. <b>Conquest</b> runs in parallel on the GCR new-launch galleries (Godrej Sora / Astra, Dalcore Falcon, Silverglades) where <b>Trevoc is the value entry</b>.</div>
+      </div>
+
+      <div class="footer-cta">
+        <button class="btn btn-ghost" onclick="go(1)">← Edit inputs</button>
+        <button class="btn btn-primary" onclick="go(3)">See campaigns to run →</button>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN 3 : CAMPAIGNS TO RUN ============ -->
+    <section class="screen" id="s3">
+      <div class="eyebrow">Launch Intelligence · Step 3</div>
+      <h1 class="big">Campaigns to run</h1>
+      <p class="lead">Trevoc Royal Residences · Search Google Ads plan (₹2L/mo). Only the campaigns that cleared the end-user strategy — written the way you'd brief a sales team. <span id="skipNote" style="color:var(--faint)"></span></p>
+      <div class="card pad mt20" id="campaignHost">
+        <h2 class="sec"><span class="num">·</span> Grouped &amp; in plain words <span style="margin-left:auto" class="tagx enduser">RERA-SAFE ✓</span></h2>
+        <div id="cgroups"></div>
+      </div>
+      <div class="footer-cta">
+        <button class="btn btn-ghost" onclick="go(2)">← Back to strategy</button>
+        <button class="btn btn-brand">Push approved campaigns →</button>
+        <span style="font-size:12px;color:var(--faint)">Creates audiences, geo sets and creatives in draft — nothing goes live without you.</span>
+      </div>
+    </section>
+  </div></main>
+</div>
+
+<script>
+/* ---------- navigation ---------- */
+function setStep(k){
+  const s=[1,2,3].map(i=>document.getElementById('stp'+i));
+  const l=[1,2].map(i=>document.getElementById('ln'+i));
+  s.forEach(e=>e.className='stp');l.forEach(e=>e.className='stp-line');
+  if(k===1)s[0].classList.add('now');
+  if(k===2){s[0].classList.add('done');l[0].classList.add('done');s[1].classList.add('now')}
+  if(k===3){s[0].classList.add('done');s[1].classList.add('done');l[0].classList.add('done');l[1].classList.add('done');s[2].classList.add('now')}
+}
+function go(k){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
+  document.getElementById('s'+k).classList.add('on');
+  setStep(k);window.scrollTo({top:0,behavior:'smooth'});
+  if(k===2)renderStrategy();
+  if(k===3)renderCampaigns();
+}
+
+/* ---------- fact chips edit ---------- */
+let factEditing=false;
+function toggleFactEdit(){
+  const box=document.getElementById('facts'), btn=document.getElementById('factEdit');
+  factEditing=!factEditing;
+  box.classList.toggle('editing',factEditing);
+  btn.innerHTML=factEditing?'✓ Done':'✎ Edit';
+  box.querySelectorAll('[data-fact]').forEach(ch=>{
+    if(factEditing){
+      const v=ch.textContent;
+      ch.innerHTML='';const inp=document.createElement('input');inp.value=v;inp.size=Math.max(8,v.length);ch.appendChild(inp);
+    }else{
+      const inp=ch.querySelector('input');if(inp)ch.textContent=inp.value;
+    }
+  });
+}
+
+/* ---------- parse the (possibly edited) facts ---------- */
+function num(s){const m=String(s).replace(/,/g,'').match(/[\d.]+/g);return m?parseFloat(m[0]):null}
+function parseFacts(){
+  const chips=[...document.querySelectorAll('[data-fact]')].map(c=>factEditing?(c.querySelector('input')?.value||''):c.textContent);
+  const P={priceSuper:23000,superA:2600,usable:1950,acres:2.06,units:172,launch:new Date('2024-09-15')};
+  chips.forEach(t=>{
+    const low=t.toLowerCase();
+    if(low.includes('/ sq ft')||low.includes('/sq ft')){const v=num(t);if(v)P.priceSuper=v;}
+    else if(low.includes('usable')){
+      const sup=t.match(/super\s*([\d,]+)/i), usa=t.match(/usable\s*([\d,]+)/i);
+      if(sup)P.superA=num(sup[1]); if(usa)P.usable=num(usa[1]);
+    }
+    else if(low.includes('acres')){
+      const a=t.match(/([\d.]+)\s*acres/i), u=t.match(/([\d,]+)\s*units/i);
+      if(a)P.acres=parseFloat(a[1]); if(u)P.units=num(u[1]);
+    }
+    else if(low.includes('launched')){const d=new Date(t.replace(/launched/i,'').trim());if(!isNaN(d))P.launch=d;}
+  });
+  P.density=P.units/P.acres;
+  P.days=Math.max(1,Math.round((new Date('2026-07-11')-P.launch)/864e5));
+  P.phaseIdx=P.days<=90?0:P.days<=180?1:P.days<=1096?2:3;
+  P.ticket=P.priceSuper*P.superA;
+  return P;
+}
+
+/* ---------- USP engine ---------- */
+const uspState={asset:'high',arv:'',tags:[]};
+const BASE_USPS={
+  high:['Golf Course Road address (Sec 56)','Boutique — only 172 residences','3-level Club Royal & amenities','High-speed lifts & power backup','24×7 gated security & facility management','Value entry on prime GCR'],
+  low:['Private floors — only 4 homes per plot','Gated low-rise community','Stilt parking + private terrace rights','8-minute metro connectivity'],
+  studio:['Professional rental management','Golf Course Road footfall at the doorstep','Lock-and-leave, fully serviced','Established-corridor connectivity'],
+  villa:['Private garden with every home','Estate living','3-level Club Royal','Golf Course Road frontage']
+};
+function setAsset(a,btn){
+  uspState.asset=a;
+  document.querySelectorAll('#assetChips .pill').forEach(p=>p.classList.toggle('on',p===btn));
+  const hint=document.getElementById('assetHint');
+  hint.textContent = a==='studio'
+    ? 'Studios are investor-only: no end-user campaigns. Assured rental becomes the lead USP — enter its value below.'
+    : (a==='villa' ? 'Villas run end-user-led with a strong second-home overlay.' :
+       'High-rise & low-rise are end-user-led — assured rental is not used as a USP.');
+  uspState.tags=[...BASE_USPS[a]];
+  document.getElementById('arv').classList.toggle('show',a==='studio');
+  renderUsps();
+}
+function removeUsp(i){uspState.tags.splice(i,1);renderUsps()}
+function addUsp(inp){if(inp.value.trim()){uspState.tags.push(inp.value.trim());inp.value='';renderUsps()}}
+function renderUsps(){
+  const box=document.getElementById('usps');box.innerHTML='';
+  if(uspState.asset==='studio'){
+    const hero=document.createElement('span');hero.className='usptag hero';
+    hero.innerHTML='★ Assured rental'+(uspState.arv?(' — '+uspState.arv):' — <i style="opacity:.6">enter value below</i>');
+    box.appendChild(hero);
+  }
+  uspState.tags.forEach((t,i)=>{
+    const s=document.createElement('span');s.className='usptag';
+    s.innerHTML=t+' <button class="x" onclick="removeUsp('+i+')" title="remove">✕</button>';
+    box.appendChild(s);
+  });
+  const add=document.createElement('span');add.className='uspadd';
+  add.innerHTML='<input placeholder="+ add a USP" onkeydown="if(event.key===\'Enter\')addUsp(this)">';
+  box.appendChild(add);
+  const note=document.createElement('span');note.className='uspnote';
+  note.textContent='Auto-filled from your catalogue & asset type. These tags feed every creative.';
+  box.appendChild(note);
+}
+setAsset('high',document.querySelector('#assetChips .pill'));
+
+/* ---------- viability maths ---------- */
+/* Axis A · CONQUEST cohort — competitor NEW projects (nobody lives here). Intercept shoppers on VALUE.
+   All priced ABOVE Trevoc; Godrej/Dalcore are HIGHER tier, so this is down-market value capture, NOT an upgrade.
+   The REAL upgrade catchment (builder floors / CGHS / dated flats) is hand-authored in card 02c. Rates: Jul 2026. */
+const GEOS=[
+ {name:'Silverglades Hightown (Sec 28) — Trevoc CHEAPER',avgSuper:27000,usable:2100,conquest:true,commute:'12 min',curCat:'earlyhighrise',curCatLabel:'near-ready @ 27k · Oct-2026'},
+ {name:'Godrej Sora (Sec 53, GCR) — higher-tier · Trevoc CHEAPER',avgSuper:32000,usable:2400,conquest:true,commute:'6 min',curCat:'earlyhighrise',curCatLabel:'ultra-luxury @ 32k · Sep-2032'},
+ {name:'Godrej Astra (Sec 54, GCR) — higher-tier · Trevoc CHEAPER',avgSuper:35500,usable:2500,conquest:true,commute:'8 min',curCat:'earlyhighrise',curCatLabel:'ultra-luxury @ 35.5k · 2028'},
+ {name:'Dalcore The Falcon (Sec 53, YOO) — higher-tier · Trevoc CHEAPER',avgSuper:40000,usable:2600,conquest:true,commute:'6 min',curCat:'earlyhighrise',curCatLabel:'YOO-branded @ 40k · 2031'}
+];
+/* pains residents live with today, by current asset category — matched to the new project's brochure USPs */
+const PAINS={
+ cghs:[
+  {pain:'Ageing 2000s-era society — dated or single lift, tired common areas',kw:['lift','elevator','facility management','managed','maintenance']},
+  {pain:'Basic security and limited/no power backup',kw:['security','gated','backup','power','concierge']},
+  {pain:'No modern amenities — no real clubhouse, pool or gym',kw:['club','pool','gym','amenit','clubhouse']}
+ ],
+ builderfloor:[
+  {pain:'Stairs or one stop-gap lift decide daily life for parents & kids',kw:['lift','elevator']},
+  {pain:'Power backup is a small inverter; summers mean rationing',kw:['backup','power']},
+  {pain:'Security is one guard at the plot gate, if that',kw:['security','gated','concierge','5-tier']},
+  {pain:'No gym, pool or club — every amenity is a paid membership elsewhere',kw:['club','pool','gym','amenit']},
+  {pain:'Tanker water, parking disputes and self-managed repairs',kw:['facility management','managed','maintenance']}
+ ],
+ midrise:[
+  {pain:'Ageing lifts, corridors and common areas that were built to a 2015 spec',kw:['clubhouse','branded','club']},
+  {pain:'Crowded towers — more families per acre than the brochure promised',kw:['low density','families / acre','families/acre','density']},
+  {pain:'A commute that got longer as the sector filled in',kw:['metro','expressway','connectivity','frontage']}
+ ],
+ earlyhighrise:[
+  {pain:'First-generation towers with dated clubs and thin services',kw:['clubhouse','branded','club','concierge']},
+  {pain:'Density that grew past the original plan',kw:['low density','families','density']},
+  {pain:'Long detours to the expressway and metro',kw:['metro','expressway','connectivity']}
+ ]
+};
+function matchUsp(kw){
+  const all=[...uspState.tags];
+  for(const k of kw){const hit=all.find(t=>t.toLowerCase().includes(k.toLowerCase()));if(hit)return hit;}
+  return null;
+}
+function painMap(curCat,max=4){
+  const all=(PAINS[curCat]||[]).map(p=>({pain:p.pain,promise:matchUsp(p.kw)}));
+  const matched=all.filter(p=>p.promise);
+  if(matched.length>=2) return matched.slice(0,max);
+  // honest fallback: show the pains, flag missing answers so the builder adds the USP
+  return all.slice(0,max).map(p=>({pain:p.pain,promise:p.promise||'⚠ add this answer to your USPs'}));
+}
+function verdictFor(g,P){
+  const pricePct=(P.priceSuper/g.avgSuper-1)*100;
+  const sizePct=(P.usable/g.usable-1)*100;
+  const priceOK=pricePct<=15, priceMid=pricePct<=25, sizeNear=sizePct<=15, sizeMid=sizePct<=25;
+  let type,head,say,why,q=0;
+  if(g.conquest){
+    q=70;type='conquest';head='Value conquest — intercept (not an upgrade)';
+    say='“Same Golf Course Road, from ₹6 Cr.”';
+    why=`Competitor NEW project — nobody lives here, so this is CONQUEST, not a catchment. Trevoc is ${pricePct.toFixed(0)}% on ₹/sq ft vs this rival${g.avgSuper>=28000?' (a HIGHER tier — down-market value capture, not an upgrade)':''}. Intercept their shoppers: geo-fence the gallery + brand-term search.`;
+    return {pricePct,sizePct,type,head,say,why,q,geo:g};
+  }
+  /* HARD STOPS — either axis beyond +25% ends every upgrader campaign for this area */
+  if(pricePct>25){type='none';head='Not viable for upgraders';say='—';
+    why=`Price is ${pricePct.toFixed(0)}% above this area's average — beyond the 25% hard stop. No upgrader campaign of any type (bigger-home, neighbourhood or lifestyle) is suggested; the area is served by investor & NRI layers only.`;}
+  else if(sizePct>25){type='none';head='Not viable for upgraders';say='—';
+    why=`The home is ${sizePct.toFixed(0)}% larger on usable area (carpet + balcony) — beyond the 25% hard stop. That's a different product, not an upgrade: bigger-home and lifestyle campaigns are both blocked for this area.`;}
+  /* BANDS */
+  else if(priceOK&&sizePct>15&&sizeMid){type='bigger';head='Bigger-home upgrade';q=90;say='“A bigger home. The same beloved neighbourhood.”';
+    why=`At ₹${P.priceSuper.toLocaleString('en-IN')}/sq ft the price is only ${pricePct.toFixed(0)}% above what homes sell for here (inside the 10–15% band) and buyers gain ${sizePct.toFixed(0)}% more usable space (inside 25%). Classic space upgrade — families move without changing their life.`;}
+  else if(priceOK&&sizeNear&&g.betterCat){type='lifestyle';head='Lifestyle upgrade';q=80;say='“Everything your floor never had. Same-sized home.”';
+    why=`Price (+${pricePct.toFixed(0)}%) and size (+${sizePct.toFixed(0)}%) are both inside the 10–15% band — so the sell is the category jump from ${g.curCatLabel}. The campaign names what residents put up with today and answers each with a USP from your brochure (below).`;}
+  else if(sizeNear&&priceMid){type='neighbourhood';head='Neighbourhood upgrade';q=75;say='“Your new home is 10 minutes up the road.”';
+    why=`Similar-sized home (+${sizePct.toFixed(0)}%) at under 25% price premium (+${pricePct.toFixed(0)}%): buyers here upgrade the neighbourhood — newer stock, better infrastructure — without buying a bigger house.`;}
+  /* neither band fits (price 15–25% AND size 15–25%) */
+  else{type='none';head='Not viable for upgraders';say='—';
+    why=`Price (+${pricePct.toFixed(0)}%) sits in the 15–25% stretch zone while the home is also ${sizePct.toFixed(0)}% bigger — the neighbourhood band needs size ≤ 10–15% and the bigger-home band needs price ≤ 10–15%, so neither fits. Skipped for upgraders.`;}
+  return {pricePct,sizePct,type,head,say,why,q,geo:g};
+}
+function computeStrategy(){
+  const P=parseFacts();
+  const studio=uspState.asset==='studio';
+  const verdicts=studio?[]:GEOS.map(g=>verdictFor(g,P));
+  const viable=verdicts.filter(v=>v.type!=='none');
+  const upPull=studio?0:Math.round(viable.reduce((a,v)=>a+v.q,0)/(GEOS.length||1));
+  const invPull=Math.min(95, 74 + (P.density<80?4:0) + (studio&&uspState.arv?5:0) + (uspState.asset==='studio'?3:0));
+  const ready=Math.max(5,Math.min(100,Math.round(studio ? 0.7*invPull+0.3*70 : 0.45*upPull+0.45*invPull+0.10*70)-6));
+  return {P,studio,verdicts,viable,upPull,invPull,ready};
+}
+
+/* ---------- phase mix ---------- */
+const PHASES=[
+ {k:'Launch',t:'Day 0–90',mix:[52,26,14,8]},
+ {k:'Post-launch',t:'Mo 4–6',mix:[38,42,13,7]},
+ {k:'Sustenance',t:'Mo 7–36',mix:[22,60,12,6]},
+ {k:'Possession',t:'Yr 3–handover',mix:[8,80,8,4]}
+];
+const COLORS=['#7c3aed','#1F8A52','#1FA2D8','#9141ac'];
+const LABELS=['Investors','Upgraders','NRI·GCC','Past buyers'];
+const NOTES=['Early money leads — first price, first pick. Past buyers get a head-start window.',
+ 'Proof of momentum pulls upgraders in; investors hear "the price ladder is already moving."',
+ 'Upgraders dominate; visible construction and possession certainty lead.',
+ 'Ready to see, ready to move — mature-community story.'];
+const NOTES_STUDIO=['Capital-appreciation buyers enter at the first price.',
+ 'Appreciation story with early momentum proof.',
+ 'The story flips to rental yield — your assured-rental number leads.',
+ 'Ready yield: tenants can move in this quarter.'];
+let S=null;
+function renderPhase(idx){
+  const bar=document.getElementById('mixbar');bar.innerHTML='';
+  let mix=S.studio?[[70,0,20,10],[62,0,26,12],[55,0,33,12],[48,0,40,12]][idx]:PHASES[idx].mix;
+  mix.forEach((v,i)=>{
+    if(v<=0)return;
+    const d=document.createElement('div');d.className='mixseg';
+    d.style.width=v+'%';d.style.background=COLORS[i];
+    d.textContent=v>=10?LABELS[i]+' '+v+'%':v+'%';
+    bar.appendChild(d);
+  });
+  const live=idx===S.P.phaseIdx?` <b>${PHASES[idx].k} — you are here (day ${S.P.days}).</b> `:`<b>${PHASES[idx].k}.</b> `;
+  document.getElementById('phasenote').innerHTML=live+(S.studio?NOTES_STUDIO[idx]:NOTES[idx]);
+  [...document.getElementById('phases').children].forEach((b,i)=>b.classList.toggle('on',i===idx));
+}
+(function(){
+  const ph=document.getElementById('phases');
+  PHASES.forEach((p,i)=>{
+    const b=document.createElement('button');b.className='phasebtn';
+    b.innerHTML='<b>'+p.k+'</b><small>'+p.t+'</small>';
+    b.onclick=()=>renderPhase(i);ph.appendChild(b);
+  });
+})();
+
+/* ---------- STEP 2 : Campaign strategy ---------- */
+function renderStrategy(){
+  S=computeStrategy();
+  const {P,studio,verdicts,viable}=S;
+  document.getElementById('studioBanner').classList.toggle('show',studio);
+  // parsed chips strip — proof the edits flowed through
+  document.getElementById('parsedChips').innerHTML=
+    `<span class="rulechip">₹${P.priceSuper.toLocaleString('en-IN')}/sq ft on SUPER AREA</span>
+     <span class="rulechip">usable ${P.usable.toLocaleString('en-IN')} sq ft (carpet+balcony)</span>
+     <span class="rulechip">${P.density.toFixed(0)} families/acre</span>
+     <span class="rulechip">launch day ${P.days} · ${PHASES[P.phaseIdx].k} phase</span>
+     <span class="rulechip">bands: bigger-home price≤15% · lifestyle & neighbourhood size≤15% · HARD STOP: either axis > +25%</span>`;
+  // readiness
+  document.getElementById('ringVal').textContent=S.ready;
+  document.getElementById('ringArc').setAttribute('stroke-dashoffset',402-402*S.ready/100);
+  document.getElementById('ssUp').textContent=studio?'n/a':S.upPull;
+  document.getElementById('ssInv').textContent=S.invPull;
+  document.getElementById('viableCount').textContent=studio?'investor-led':viable.length+' of '+GEOS.length;
+  document.querySelectorAll('.phasebtn').forEach((b,i)=>b.classList.toggle('live',i===P.phaseIdx));
+  renderPhase(P.phaseIdx);
+  // viability rows
+  const host=document.getElementById('viabilityRows');
+  document.getElementById('viabilityCard').style.display=studio?'none':'block';
+  if(!studio){
+    host.innerHTML=verdicts.map(v=>`
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-bottom:1px solid var(--line);${v.type==='none'?'opacity:.6':''}">
+        <div style="flex:1"><div style="font-weight:700;font-size:13.5px">${v.geo.name} <span style="color:var(--faint);font-weight:500;font-size:11.5px">· ${v.geo.commute}</span> <span class="todaychip">today: ${v.geo.curCatLabel}</span></div>
+          <div class="mathchips" style="margin-top:5px">
+            <span class="mchip ${v.pricePct<=15?'ok':(v.pricePct<=25?'':'bad')}">price ${v.pricePct>=0?'+':''}${v.pricePct.toFixed(0)}% on super ₹/sq ft</span>
+            <span class="mchip ${v.sizePct<=25&&v.sizePct>=0?'ok':'bad'}">usable size ${v.sizePct>=0?'+':''}${v.sizePct.toFixed(0)}%</span>
+          </div></div>
+        <span class="verd ${v.type==='none'?'skip':'go'}" style="margin-top:3px">${v.type==='none'?'SKIP':'VALUE CONQUEST'}</span>
+      </div>`).join('');
+  }
+}
+
+/* ---------- STEP 3 : Campaigns to run ---------- */
+function groupHTML(icon,iconBg,title,sub,cards){
+  if(!cards.length)return '';
+  return `<div class="cgroup">
+    <div class="cgroup-h"><span class="gic" style="background:${iconBg}">${icon}</span><h3>${title}</h3><span class="gcount">${cards.length} ready</span></div>
+    <p class="cgroup-sub">${sub}</p>
+    <div class="ccards">${cards.map(cardHTML).join('')}</div>
+  </div>`;
+}
+function cardHTML(c){
+  return `<div class="ccard">
+    <div class="ccard-top"><span class="tagx ${c.tag}">${c.tagt}</span><span class="verd ${c.auto?'autoON':'go'}">${c.auto?'AUTO':'READY TO LAUNCH'}</span></div>
+    <h4>${c.title}</h4>
+    ${c.who?`<div class="crow"><span class="clbl">WHO</span><span class="cval">${c.who}</span></div>`:''}
+    ${c.say&&c.say!=='—'?`<div class="crow"><span class="clbl">WE SAY</span><span class="cval"><b>${c.say}</b></span></div>`:''}
+    <div class="crow"><span class="clbl">WHY</span><span class="cval">${c.why}</span></div>
+    ${c.lead?`<div class="crow"><span class="clbl">LEAD WITH</span><span class="cval">${c.lead}</span></div>`:''}
+    ${c.painmap?`<div class="painmap"><div class="pmh">WHAT THEY PUT UP WITH TODAY → WHAT YOUR BROCHURE ANSWERS</div>${c.painmap.map(p=>`<div class="prow"><span class="pain">✕ ${p.pain}</span><span class="arrow">→</span><span class="promise">✓ ${p.promise}</span></div>`).join('')}</div>`:''}
+    ${c.math?`<div class="mathchips">${c.math}</div>`:''}
+    <div class="cfoot"><span class="rulechip">RERA-safe ✓</span><button class="send">Send to Studio →</button></div>
+  </div>`;
+}
+function renderCampaigns(){
+  if(!S)S=computeStrategy();
+  const {P,studio,verdicts,viable}=S;
+  const planTxt=document.getElementById('planText').value.trim();
+  const leadUsps=uspState.tags.slice(0,2).join(' · ');
+  const host=document.getElementById('cgroups');
+  const skipped=studio?[]:verdicts.filter(v=>v.type==='none');
+  document.getElementById('skipNote').textContent = studio ? 'Upgrader campaigns are off — studio inventory is investor-only.' :
+    (skipped.length?`${skipped.length} area(s) skipped by the strategy — see step 2 for the maths.`:'');
+  let html='';
+  /* Axis A (conquest) is shown in Screen 2 · viabilityRows; the paid campaigns (incl. the builder-floor→high-rise UPGRADE) are the hand-authored ₹2L plan below. */
+  const tkt=(P.ticket/1e7).toFixed(2);
+  const invCards = studio ? [
+    {tag:'investor',tagt:'EARLY BUYERS · '+PHASES[P.phaseIdx].k.toUpperCase(),title:'Capital-appreciation campaign',
+     who:'Investors who already own property · entering in the first 90 days',
+     say:'“Enter at the first price. The ladder only goes up.”',
+     why:`Early studio buyers earn from price appreciation, not rent — at ₹${P.priceSuper.toLocaleString('en-IN')}/sq ft (≈₹${tkt} Cr a unit) the first price is the whole pitch. Historical corridor ranges shown with sources, never guarantees.`,
+     lead:planTxt?('Payment plan: '+planTxt):leadUsps},
+    {tag:'investor',tagt:'LATER BUYERS · YIELD',title:'Rental-yield campaign',
+     who:'Income-seeking investors entering after month 6',
+     say:uspState.arv?`“${uspState.arv} — in writing.”`:'“A tenant-ready asset with the rent agreed upfront.”',
+     why:'Later entrants buy the income stream. The assured-rental value leads every creative, with tenant-demand proof (offices, footfall) behind it.',
+     lead:uspState.arv?('Assured rental: '+uspState.arv):null}
+  ] : [
+    {tag:'investor',tagt:'EARLY ENTRY · '+PHASES[P.phaseIdx].k.toUpperCase()+' PHASE',title:'Early-entry investor campaign',
+     who:'Existing property owners in Gurugram & Delhi NCR',
+     say:'“Enter before the corridor re-prices.”',
+     why:`Day ${P.days} of the lifecycle with 3 live infrastructure triggers — early entry captures the price ladder at ₹${P.priceSuper.toLocaleString('en-IN')}/sq ft. Historical ranges only, never guaranteed returns.`,
+     lead:planTxt?('Payment plan: '+planTxt):null},
+    {tag:'investor',tagt:'RENT→OWN · SEC 84–86',title:'Tenant-conversion campaign',
+     who:'Renters in Sectors 84–86 paying ₹55–65k/month',
+     say:'“Your rent is already an EMI. Own it.”',
+     why:'Median rent here is within 1.3× of the launch EMI — the cheapest audience to convert because they already pay the number.',
+     lead:planTxt?('Payment plan: '+planTxt):null}
+  ];
+  if(studio){ html+=groupHTML('◇','var(--violetb-soft)','Investor campaigns','Studios are bought to earn, never to live in. Early buyers are sold appreciation; later buyers are sold yield.',invCards); }
+  else { html+=groupHTML('◱','var(--fill2)','Google Ads · Search plan &nbsp;<span style=\"font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:600\">₹2L/mo · Manual CPC · form-fill</span>','Search-only, end-user play — the actual paid plan. Brand defence · <b>builder-floor→high-rise UPGRADE</b> · Golf-Course-Road category · gallery CONQUEST (value-switch, not upgrade). NCR-weighted (~75%) per the 527-buyer base.',[
+    {tag:'enduser',tagt:'BRAND DEFENCE · ₹0.2L/mo',title:'Own “trevoc royal residences”',
+     who:'People searching your name — uncontested ($1.08 CPC, comp 0.32)',
+     say:'“On Golf Course Road. Sector 56.”',
+     why:'Cheapest conversion in the account and it is barely contested today — defend it cheaply before rivals bid it. Manual CPC, exact/phrase.',
+     lead:'trevoc royal residences · trevoc sector 56 · trevoc royal price'},
+    {tag:'enduser',tagt:'UPGRADE · BUILDER-FLOOR → HIGH-RISE · ₹0.7L/mo',title:'Trade your builder floor for a gated high-rise',
+     who:'Builder-floor & old-society residents — Sushant Lok, South City 1, HUDA CGHS on Golf Course Rd',
+     say:'“Lifts, 24×7 security, power backup, a club — the things a builder floor cannot give you.”',
+     why:'The highest-intent REAL upgrade: an asset-category jump from an independent floor / cooperative society to a serviced luxury high-rise. Add “builder floor / independent floor / plot” as NEGATIVES so spend does not leak to floor-seekers.',
+     lead:'high-rise USPs: lifts · 24×7 security · power backup · club · facility management'},
+    {tag:'enduser',tagt:'CATEGORY · GOLF COURSE ROAD · ₹0.6L/mo',title:'The efficient volume engine',
+     who:'HNI upgraders already searching the road &amp; category',
+     say:'“Boutique 3.5 &amp; 4.5 BHK on Golf Course Road.”',
+     why:'“luxury flats golf course road” + “sector 56 gurgaon” carry real intent at manageable CPCs — the volume lane. Tight negatives keep out rent/PG/resale seekers.',
+     lead:'luxury flats golf course road · 4 bhk sector 56 gurgaon · trevoc group'},
+    {tag:'enduser',tagt:'CONQUEST · GCR GALLERIES · ₹0.5L/mo',title:'Intercept rivals — Trevoc is the value entry',
+     who:'Buyers touring Godrej Sora / Astra, Dalcore Falcon &amp; Silverglades Hightown',
+     say:'“Golf Course Road, from ₹6 Cr.”',
+     why:'Rival brand keywords + a geo-fence around their galleries. Trevoc is 17–74% cheaper per sq ft on the same road. TM-safe: rival names are keywords only, never in ad copy.',
+     lead:'godrej sora · godrej astra · dalcore the falcon · silverglades hightown'}
+  ]); }
+  if(!studio){ html+=groupHTML('◇','var(--violetb-soft)','Investor track · capital-appreciation &nbsp;<span style=\"font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:600\">Domestic + Pan-India HNI · RERA-safe</span>','Pure appreciation — no rental / assured returns. The pitch is value-entry + established Golf Course Road + boutique scarcity (172 homes). Every return claim is a historical range, cited, never guaranteed.',[
+    {tag:'investor',tagt:'VALUE ENTRY ON PRIME GCR',title:'The lowest entry price on Golf Course Road',
+     who:'Domestic (Delhi-NCR) + pan-India HNI wanting a prime-GCR asset without the ultra-luxury ticket',
+     say:'“Same road as Sora, Astra &amp; the Falcon — at a fraction of the ₹/sq ft.”',
+     why:'Trevoc (~₹23k) undercuts Godrej Sora (₹32k), Astra (₹35.5k) &amp; Dalcore Falcon (₹40k) on the same address. Anchoring + value. Historical GCR ranges shown with sources, never guaranteed.',
+     lead:'value entry · Golf Course Road · ₹6 Cr onwards'},
+    {tag:'investor',tagt:'ESTABLISHED-ADDRESS APPRECIATION',title:'Golf Course Road has already arrived',
+     who:'HNI investors who prefer proven corridors over emerging ones',
+     say:'“Buy the road that is already the benchmark — not the one still forming.”',
+     why:'Sec 56 sits on the established Golf Course Road, not the Extension — a corridor with a long price track record and deep resale liquidity. Historical ranges cited, framed as history not a promise.',
+     lead:'established prime corridor · deep resale liquidity'},
+    {tag:'investor',tagt:'SCARCITY · 172 RESIDENCES',title:'Only 172 homes on 2 acres',
+     who:'HNI investors weighing entry timing',
+     say:'“Boutique inventory — the launch price is already stepping up.”',
+     why:'A deliberately small 172-home community on 2.06 acres. Low supply + loss-aversion, framed on real availability. Launch rate has already moved from ~₹21k toward ~₹25k.',
+     lead:'limited 172 residences · launch price stepping up'}
+  ]); }
+  html+=groupHTML('♥','var(--brand-soft)','Loyalty campaign','Your own past buyers convert cheapest — they run before any cold audience.',[
+    {tag:'tier0',tagt:'PRIOR-PROJECT OWNERS · 527 BASE',title:'Owner-referral & lookalike campaign',
+     who:'Trevoc Group / related prior-project owners (consented list)',
+     say:'“Bring a neighbour to Golf Course Road.”',
+     why:'The 527-owner base (Urban Resort proxy) is the cheapest audience to convert and the seed for lookalikes — referral incentive plus a Delhi-NCR lookalike layer.'}]);
+  html+=groupHTML('◷','var(--amber-soft)','Always-on & automatic','Fixit stages these on triggers — no action needed from you.',[
+    {tag:'auto',tagt:'CALENDAR',auto:true,title:'Festive burst — Navratri, 12 Oct',
+     who:'All active audiences',say:'Offer-led creatives, +30% bid intensity through Diwali',
+     why:'Indian buying decisions cluster in the festive window; creatives are staged now and fire automatically.'},
+    {tag:'auto',tagt:'DEFENSE',auto:true,title:'Rival-launch shield — 2 competitors in your price band',
+     who:'Shared geographies with competing launches',say:"Lead with what they can't copy: "+(P.density<80?P.density.toFixed(0)+' families/acre, ':'')+'brand record, club',
+     why:'Two launches within 5 km and ±15% of your price split the same demand — differentiation angles are prioritised wherever audiences overlap.'}]);
+  host.innerHTML=html;
+}
+</script>
+</body>
+</html>
